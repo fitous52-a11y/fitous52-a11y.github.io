@@ -5,20 +5,6 @@
   --season-ink: #173221;
 }
 
-:root:not([data-theme="dark"]) body {
-  background: var(--season-paper) url("assets/lesnikovv-conifer-background.png") center top / max(100%, 1050px) auto no-repeat fixed;
-}
-
-:root:not([data-theme="dark"]) .about {
-  background: rgba(253, 247, 235, .76);
-}
-
-:root:not([data-theme="dark"]) .hero {
-  margin-inline: clamp(1rem, 7vw, 8rem);
-  border: 1px solid #284e35;
-  box-shadow: 0 16px 42px #203b251c;
-}
-
 #ai-chat-widget #consultant-options:not([hidden]) {
   display: grid;
   gap: .65rem;
@@ -104,62 +90,10 @@
 }
 
 @media (max-width: 720px) {
-  :root:not([data-theme="dark"]) {
-    --soft: #304337;
-    --mute: #46564a;
-  }
-
-  :root:not([data-theme="dark"]) body {
-    background: var(--season-paper);
-    isolation: isolate;
-  }
-
-  :root:not([data-theme="dark"]) body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      linear-gradient(90deg, transparent, var(--season-paper) 26px, var(--season-paper) calc(100% - 26px), transparent),
-      url("assets/lesnikovv-conifer-background.png") center top / 100% auto no-repeat;
-  }
-
-  .hero::before {
-    background: linear-gradient(105deg, #0c2416e8, #103820a8), var(--i2) center / cover no-repeat;
-  }
-
-  .hero p,
-  .hero .stats span {
-    color: #fff;
-    opacity: 1 !important;
-  }
-
-  :root:not([data-theme="dark"]) .hero {
-    margin-inline: .65rem;
-  }
-
   #ai-chat-widget #consultant-options:not([hidden]) {
     position: fixed;
     right: 12px;
     bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     width: min(390px, calc(100vw - 24px));
   }
-}
-.sh-readable h2 {
-  color: #102b19;
-  line-height: 1.17;
-}
-
-.sh-readable p {
-  color: #304337;
-  font-weight: 600;
-}
-
-:root[data-theme="dark"] .sh-readable h2 {
-  color: #fff9ec;
-}
-
-:root[data-theme="dark"] .sh-readable p {
-  color: #d7e3d8;
 }
