@@ -146,3 +146,20 @@
     width: min(390px, calc(100vw - 24px));
   }
 }
+.sh-readable h2 {
+  color: #102b19;
+  line-height: 1.17;
+}
+
+.sh-readable p {
+  color: #304337;
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .sh-readable h2 {
+  color: #fff9ec;
+}
+
+:root[data-theme="dark"] .sh-readable p {
+  color: #d7e3d8;
+}
