@@ -3,7 +3,12 @@
 .darya-menu-option small{font-size:.77rem;opacity:.82}
 #darya-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,30rem);max-height:90dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:1rem 1rem 0 0;padding:1.15rem;color:#173426;background:#fff;box-shadow:0 12px 45px #182f2355}
 #darya-dialog::backdrop{background:#172a2266}
-#darya-dialog header{display:flex;align-items:center;gap:.6rem} #darya-dialog h2{margin:0;font-size:1.2rem} #darya-dialog header button{margin-left:auto}
+#darya-dialog .darya-header{display:flex;align-items:center;gap:.75rem;color:#173426}
+#darya-dialog .darya-header img{flex:none;border-radius:50%;object-fit:cover}
+#darya-dialog h2{margin:0;font-size:1.2rem}
+#darya-dialog .darya-header button{margin-left:auto}
+#darya-dialog #darya-transcript{padding:.75rem;border-radius:.5rem;background:#edf4ee;color:#173426;max-height:8rem;overflow:auto}
+#darya-dialog #darya-transcript[hidden]{display:none}
 #darya-dialog p,#darya-dialog label{display:block;margin:.75rem 0;font-size:.95rem} #darya-dialog input{width:100%;max-width:18rem;padding:.5rem;border:1px solid #536a5d;border-radius:.5rem;font:inherit}
 .darya-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
 #darya-dialog button,.darya-actions a{font:inherit;padding:.45rem .7rem;border:1px solid #315943;border-radius:.45rem;background:#fff;color:#173426;cursor:pointer}

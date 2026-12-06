@@ -234,7 +234,7 @@ body.cm-open #ai-chat-widget{display:none}
 .cst{font-size:12px;margin-top:.25rem;color:var(--g)}.cst.w{color:var(--amb);font-weight:700}
 #cartAsk{color:var(--ink)}
 </style>
-<meta id="darya-relay" name="darya-relay" content="wss://5.35.93.69/voice"><link rel="stylesheet" href="darya/voice.css">
+<meta id="darya-relay" name="darya-relay" content="wss://5.35.93.69/voice"><link rel="stylesheet" href="darya/voice.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -688,13 +688,14 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
 </script>
 
 <dialog id="darya-dialog" aria-labelledby="darya-heading">
-<header><img src="assets/darya-avatar.png" alt="" width="44" height="44"><div><h2 id="darya-heading">Дарья</h2><small>Голосовой консультант</small></div><button id="darya-close" type="button" aria-label="Закрыть">×</button></header>
+<div class="darya-header"><img src="assets/darya-avatar.png" alt="" width="44" height="44"><div><h2 id="darya-heading">Дарья</h2><small>Голосовой консультант</small></div><button id="darya-close" type="button" aria-label="Закрыть">×</button></div>
+<p id="darya-transcript" aria-live="polite" hidden></p>
 <p>Во время разговора звук передаётся в Яндекс. Не сообщайте личные или платёжные данные.</p>
 
 <p id="darya-status" role="status"></p>
 <div class="darya-actions"><button type="button" id="darya-start">Начать разговор</button><button type="button" id="darya-interrupt" disabled>Перебить</button><button type="button" id="darya-stop" disabled>Завершить</button></div>
 <div class="darya-actions"><button type="button" id="darya-ivan">Написать Ивану</button><a id="darya-human" href="https://t.me/LesnikovVE" target="_blank" rel="noopener" hidden>Написать в питомник</a></div>
 </dialog>
-<script src="darya/voice.js" defer></script>
+<script src="darya/voice.js?v=2" defer></script>
 </body>
 </html>

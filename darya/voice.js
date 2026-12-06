@@ -2,6 +2,7 @@
   'use strict';
   const $ = id=>document.getElementById(id);
   const el=$('darya-dialog'), status=$('darya-status'), start=$('darya-start');
+  const transcript=$('darya-transcript');
   const stop=$('darya-stop'), interrupt=$('darya-interrupt'), manager=$('darya-human'), ROOT=24000;
   const conf=$('darya-relay').content;
   const localhost=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -63,6 +64,7 @@
     if(!/^wss:\/\//.test(endpoint)&&!(localhost&&/^ws:\/\//.test(endpoint))) {say('Голосовой канал должен быть защищён.');return;}
     if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){say('Микрофон недоступен. Попробуйте открыть сайт в Chrome или напишите Ивану.');return;}
     const run=++current;manager.hidden=true;start.disabled=true;stop.disabled=false;
+    transcript.textContent='';transcript.hidden=true;
     try{
       context=new AudioContext({sampleRate:ROOT}); if(context.sampleRate!==ROOT){end('Этот браузер не поддерживает нужный формат звука. Напишите Ивану.');return;}
       await context.resume();if(run!==current)return;
@@ -87,6 +89,10 @@
         if(m.type==='pilot_ready'){ready=true;say('Дарья слушает…');}
         if(m.type==='interrupt'){clearAudio();interrupt.disabled=true;say('Дарья слушает…');}
         if(m.type==='human')manager.hidden=false;
+        if(m.type==='transcript'){
+          transcript.textContent=m.text;
+          transcript.hidden=false;
+        }
         if(m.type==='conversation_finished'){
           ready=false;
           stop.disabled=false;interrupt.disabled=true;
