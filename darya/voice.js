@@ -24,7 +24,15 @@
     for(let i=0;i<samples.length;i++)samples[i]=d.getInt16(i*2,true)/32768;
     const src=context.createBufferSource();src.buffer=b;src.connect(context.destination);
     const now=context.currentTime;
-    if(nextAudio<now)nextAudio=now+0.18;
+    if(!nextAudio||nextAudio<now){
+      const priming=context.createBufferSource();
+      priming.buffer=context.createBuffer(1,Math.round(ROOT*0.12),ROOT);
+      priming.connect(context.destination);
+      sources.add(priming);
+      priming.onended=()=>sources.delete(priming);
+      priming.start(now+0.04);
+      nextAudio=now+0.32;
+    }
     src.onended=()=>{sources.delete(src);if(!sources.size&&socket?.readyState===1)say('Дарья слушает…');};
     sources.add(src);src.start(nextAudio);nextAudio+=b.duration;interrupt.disabled=false;say('Дарья отвечает…');
   }
