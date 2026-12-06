@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://functions.yandexcloud.net; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://functions.yandexcloud.net wss://5.35.93.69/voice; base-uri 'self'; form-action 'none'">
 <script>/* Защита от встраивания сайта в чужие страницы (кликджекинг) */if(top!==self){top.location=self.location}</script>
 <title>ЛесниковВ · Сеянцы и саженцы хвойных пород</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -234,7 +234,7 @@ body.cm-open #ai-chat-widget{display:none}
 .cst{font-size:12px;margin-top:.25rem;color:var(--g)}.cst.w{color:var(--amb);font-weight:700}
 #cartAsk{color:var(--ink)}
 </style>
-<meta id="darya-relay" name="darya-relay" content=""><link rel="stylesheet" href="darya/voice.css">
+<meta id="darya-relay" name="darya-relay" content="wss://5.35.93.69/voice"><link rel="stylesheet" href="darya/voice.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -258,8 +258,10 @@ body.cm-open #ai-chat-widget{display:none}
 <div class="acts"><a class="btn b1" href="#catalog" data-go>Выбрать растения →</a><div class="cm" id="cm">
 <button type="button" class="btn b2 cm-btn" id="cmBtn" aria-haspopup="true" aria-expanded="false" aria-controls="cmList">Связаться с нами <span class="cm-arr" aria-hidden="true">▾</span></button>
 <ul class="cm-list" id="cmList" role="menu" hidden>
-<li role="none"><button class="darya-menu-option" type="button" role="menuitem" id="contact-ivan"><strong>Написать консультанту Ивану</strong><small>Чат</small></button></li>
-<li role="none"><button class="darya-menu-option" type="button" role="menuitem" id="contact-darya"><strong>Поговорить с консультантом Дарьей</strong><small>Голосовой чат</small></button></li>
+<li role="none"><a role="menuitem" href="https://t.me/LesnikovVE" target="_blank" rel="noopener"><span class="cm-i" style="background:#27a7e7"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M3.5 11.2 20 4.6c.8-.3 1.5.2 1.2 1.4l-2.8 13.2c-.2.9-.8 1.1-1.5.7l-4.1-3-2 1.9c-.2.2-.4.4-.8.4l.3-4.2 7.6-6.9c.3-.3-.1-.4-.5-.2L7.9 13.8l-4.1-1.3c-.9-.3-.9-.9.2-1.3z"/></svg></span><span>Telegram</span></a></li>
+<li role="none"><a role="menuitem" href="https://wa.me/79027835936?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D1%81%D0%B4%D0%B5%D0%BB%D0%B0%D1%82%D1%8C%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7." target="_blank" rel="noopener"><span class="cm-i" style="background:#25d366"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5 5 16A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8c-.8-.4-1.700-1.300-2.100-2.100l.8-1-1-2z" fill="#fff" stroke="none"/></svg></span><span>WhatsApp</span></a></li>
+<li role="none"><a role="menuitem" href="https://vk.me/club225584068" target="_blank" rel="noopener"><span class="cm-i" style="background:#0077ff;font:800 11px Manrope,sans-serif;color:#fff;letter-spacing:-.02em">VK</span><span>ВКонтакте</span></a></li>
+<li role="none"><a role="menuitem" href="mailto:Kbe83@mail.ru?subject=%D0%97%D0%B0%D0%BF%D1%80%D0%BE%D1%81%20%D0%BD%D0%B0%20%D1%81%D0%B0%D0%B6%D0%B5%D0%BD%D1%86%D1%8B"><span class="cm-i" style="background:#e08a2e;font-size:15px">✉️</span><span>Написать на e-mail</span></a></li>
 </ul>
 </div></div></div>
 </div>
@@ -479,6 +481,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
 <style>
     #ai-chat-widget { position: fixed; bottom: 20px; right: 20px; font-family: Arial, sans-serif; z-index: 1000; }
     #chat-button { display: flex; align-items: center; gap: 8px; padding: 0 15px; height: 50px; border-radius: 25px; background: #2e7d32; color: white; border: none; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-size: 14px; font-weight: bold; }
+    #consultant-options { left: auto; right: 0; min-width: min(280px, calc(100vw - 40px)); position: absolute; bottom: calc(100% + .6rem); }
     #chat-window { display: none; width: 350px; height: 450px; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); flex-direction: column; overflow: hidden; }
     #chat-header { background: #2e7d32; color: white; padding: 15px; font-weight: bold; display: flex; justify-content: space-between; }
     #chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #f9f9f9; }
@@ -501,7 +504,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
 </style>
 
 <div id="ai-chat-widget">
-    <button id="chat-button" onclick="toggleChat()"><span>🌲</span> Консультант</button>
+    <button id="chat-button" type="button" aria-expanded="false" aria-controls="consultant-options"><span>🌲</span> Консультант</button>
+    <ul class="cm-list" id="consultant-options" role="menu" hidden>
+<li role="none"><button class="darya-menu-option" type="button" role="menuitem" id="contact-ivan"><strong>Написать консультанту Ивану</strong><small>Текстовый чат</small></button></li>
+<li role="none"><button class="darya-menu-option" type="button" role="menuitem" id="contact-darya"><strong>Поговорить с консультантом Дарьей</strong><small>Голосовой чат онлайн</small></button></li>
+</ul>
     <div id="chat-window">
         <div id="chat-header">Иван (Питомник ЛесниковВ) <span style="cursor:pointer" onclick="toggleChat()">✖</span></div>
         <div id="chat-messages"></div>
@@ -683,7 +690,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
 <dialog id="darya-dialog" aria-labelledby="darya-heading">
 <header><img src="assets/darya-avatar.png" alt="" width="44" height="44"><div><h2 id="darya-heading">Дарья</h2><small>Голосовой консультант</small></div><button id="darya-close" type="button" aria-label="Закрыть">×</button></header>
 <p>Во время разговора звук передаётся в Яндекс. Не сообщайте личные или платёжные данные.</p>
-<label>Код пилота <input type="password" maxlength="160" id="darya-code" autocomplete="off"></label>
+
 <p id="darya-status" role="status"></p>
 <div class="darya-actions"><button type="button" id="darya-start">Начать разговор</button><button type="button" id="darya-interrupt" disabled>Перебить</button><button type="button" id="darya-stop" disabled>Завершить</button></div>
 <div class="darya-actions"><button type="button" id="darya-ivan">Написать Ивану</button><a id="darya-human" href="https://t.me/LesnikovVE" target="_blank" rel="noopener" hidden>Написать в питомник</a></div>
