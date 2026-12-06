@@ -104,10 +104,35 @@
 }
 
 @media (max-width: 720px) {
+  :root:not([data-theme="dark"]) {
+    --soft: #304337;
+    --mute: #46564a;
+  }
+
   :root:not([data-theme="dark"]) body {
-    background-image: linear-gradient(#f7efe055, #f7efe000 160px), url("assets/lesnikovv-conifer-background.png");
-    background-size: 100% 160px, 100% auto;
-    background-attachment: scroll;
+    background: var(--season-paper);
+    isolation: isolate;
+  }
+
+  :root:not([data-theme="dark"]) body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent, var(--season-paper) 26px, var(--season-paper) calc(100% - 26px), transparent),
+      url("assets/lesnikovv-conifer-background.png") center top / 100% auto no-repeat;
+  }
+
+  .hero::before {
+    background: linear-gradient(105deg, #0c2416e8, #103820a8), var(--i2) center / cover no-repeat;
+  }
+
+  .hero p,
+  .hero .stats span {
+    color: #fff;
+    opacity: 1 !important;
   }
 
   :root:not([data-theme="dark"]) .hero {
