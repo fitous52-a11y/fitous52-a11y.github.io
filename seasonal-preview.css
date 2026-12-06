@@ -5,6 +5,20 @@
   --season-ink: #173221;
 }
 
+:root:not([data-theme="dark"]) body {
+  background: var(--season-paper) url("assets/lesnikovv-conifer-background.png") center top / max(100%, 1050px) auto no-repeat fixed;
+}
+
+:root:not([data-theme="dark"]) .about {
+  background: rgba(253, 247, 235, .76);
+}
+
+:root:not([data-theme="dark"]) .hero {
+  margin-inline: clamp(1rem, 7vw, 8rem);
+  border: 1px solid #284e35;
+  box-shadow: 0 16px 42px #203b251c;
+}
+
 #ai-chat-widget #consultant-options:not([hidden]) {
   display: grid;
   gap: .65rem;
@@ -90,6 +104,16 @@
 }
 
 @media (max-width: 720px) {
+  :root:not([data-theme="dark"]) body {
+    background-image: linear-gradient(#f7efe055, #f7efe000 160px), url("assets/lesnikovv-conifer-background.png");
+    background-size: 100% 160px, 100% auto;
+    background-attachment: scroll;
+  }
+
+  :root:not([data-theme="dark"]) .hero {
+    margin-inline: .65rem;
+  }
+
   #ai-chat-widget #consultant-options:not([hidden]) {
     position: fixed;
     right: 12px;
