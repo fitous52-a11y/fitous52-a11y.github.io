@@ -8,12 +8,14 @@
   const localhost=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const endpoint=conf||(localhost?'ws://'+location.hostname+':8080/voice':'');
   let stream, context, socket, current=0, nextAudio=0, sources=new Set();
-  let acceptLine;
+  let acceptLine, connectTimer, microphoneReady;
   function say(value){status.textContent=value;}
   function clearAudio(){for(const source of sources)try{source.stop();}catch{}sources.clear();nextAudio=0;}
   function end(msg){
     ++current;clearAudio();
     acceptLine=undefined;
+    microphoneReady=undefined;
+    clearTimeout(connectTimer);
     if(stream){for(const track of stream.getTracks())track.stop();stream=undefined;}
     if(socket){socket.close();socket=undefined;}
     if(context){void context.close().catch(()=>{});context=undefined;}
@@ -34,9 +36,15 @@
       sources.add(priming);
       priming.onended=()=>sources.delete(priming);
       priming.start(now+0.04);
-      nextAudio=now+0.32;
+      nextAudio=now+0.42;
     }
-    src.onended=()=>{sources.delete(src);if(!sources.size&&socket?.readyState===1)say('Дарья слушает…');};
+    src.onended=()=>{
+      sources.delete(src);
+      if(!sources.size&&socket?.readyState===1){
+        microphoneReady?.();
+        say('Дарья слушает…');
+      }
+    };
     sources.add(src);src.start(nextAudio);nextAudio+=b.duration;interrupt.disabled=false;say('Дарья отвечает…');
   }
   const consultant=$('chat-button'), options=$('consultant-options');
@@ -82,6 +90,9 @@
       await context.resume();if(run!==current)return;
       const ws=new WebSocket(endpoint);socket=ws;ws.binaryType='arraybuffer';
       let ready=false, finishTimer;
+      connectTimer=setTimeout(()=>{
+        if(run===current)end('Сервер Дарьи не ответил вовремя. Попробуйте снова или напишите Ивану.');
+      },10000);
       async function connectMicrophone(){
         acceptLine=undefined;
         start.disabled=true;stop.textContent='Завершить';
@@ -112,6 +123,7 @@
         if(run!==current)return;
         if(e.data instanceof ArrayBuffer){play(e.data);return;}
         let m;try{m=JSON.parse(e.data);}catch{return;}
+        clearTimeout(connectTimer);
         if(m.type==='queue_waiting'){
           stop.textContent='Выйти из очереди';
           say('Дарья сейчас разговаривает. Ваше место в очереди: '+m.position+'.');
@@ -125,7 +137,11 @@
             void connectMicrophone();
           }
         }
-        if(m.type==='pilot_ready'){ready=true;say('Дарья слушает…');}
+        if(m.type==='pilot_ready'){say('Дарья готовит приветствие…');}
+        if(m.type==='greeting_done'){
+          microphoneReady=()=>{ready=true;microphoneReady=undefined;};
+          if(!sources.size){microphoneReady();say('Дарья слушает…');}
+        }
         if(m.type==='interrupt'){clearAudio();interrupt.disabled=true;say('Дарья слушает…');}
         if(m.type==='human')manager.hidden=false;
         if(m.type==='transcript'){
