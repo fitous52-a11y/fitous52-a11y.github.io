@@ -36,7 +36,7 @@
       sources.add(priming);
       priming.onended=()=>sources.delete(priming);
       priming.start(now+0.04);
-      nextAudio=now+0.42;
+      nextAudio=now+0.8;
     }
     src.onended=()=>{
       sources.delete(src);
