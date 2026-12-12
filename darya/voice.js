@@ -2,15 +2,22 @@
   'use strict';
   const $ = id=>document.getElementById(id);
   const el=$('darya-dialog'), status=$('darya-status'), start=$('darya-start');
+  const transcript=$('darya-transcript');
   const cards=document.getElementById("darya-catalog-cards");
   const stop=$('darya-stop'), interrupt=$('darya-interrupt'), manager=$('darya-human'), ROOT=24000;
   const conf=$('darya-relay').content;
   const localhost=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const endpoint=(window.ConsultantCatalog?.preview?'':conf)||(localhost?'ws://'+location.hostname+':8080/voice':'');
   let stream, context, socket, current=0, nextAudio=0, sources=new Set();
-  let acceptLine, connectTimer, microphoneReady;
+  let acceptLine, connectTimer, microphoneReady, pendingTranscript;
   function say(value){status.textContent=value;}
-  function clearAudio(){for(const source of sources)try{source.stop();}catch{}sources.clear();nextAudio=0;}
+  function showTranscript(){
+    if(!pendingTranscript)return;
+    transcript.textContent=pendingTranscript;
+    transcript.hidden=false;
+    pendingTranscript=undefined;
+  }
+  function clearAudio(){pendingTranscript=undefined;for(const source of sources)try{source.stop();}catch{}sources.clear();nextAudio=0;}
   function end(msg){
     ++current;clearAudio(); if(cards)cards.replaceChildren();
     acceptLine=undefined;
@@ -41,6 +48,7 @@
     src.onended=()=>{
       sources.delete(src);
       if(!sources.size&&socket?.readyState===1){
+        showTranscript();
         microphoneReady?.();
         say('Дарья слушает…');
       }
@@ -68,6 +76,7 @@
   });
   $('contact-darya').addEventListener('click',()=>{
     showOptions(false);
+    transcript.hidden=true;transcript.textContent='';
     if(!el.open)el.showModal();
     manager.hidden=true;start.disabled=!endpoint;
     say(endpoint?'Нажмите «Начать разговор» и разрешите доступ к микрофону.':'Голосовой канал ещё не подключён. Можно написать Ивану.');
@@ -84,6 +93,7 @@
   start.onclick=async()=>{
     if(acceptLine){await acceptLine();return;}
     if(!endpoint)return;
+    transcript.hidden=true;transcript.textContent='';
     if(!/^wss:\/\//.test(endpoint)&&!(localhost&&/^ws:\/\//.test(endpoint))) {say('Голосовой канал должен быть защищён.');return;}
     if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){say('Микрофон недоступен. Попробуйте открыть сайт в Chrome или напишите Ивану.');return;}
     const run=++current;manager.hidden=true;start.disabled=true;stop.disabled=false;
@@ -153,11 +163,15 @@
         }
         if(m.type==='interrupt'){clearAudio();interrupt.disabled=true;say('Дарья слушает…');}
         if(m.type==='human')manager.hidden=false;
+        if(m.type==='transcript'&&typeof m.text==='string'){
+          pendingTranscript=m.text;
+          if(!sources.size)showTranscript();
+        }
         if(m.type==='conversation_finished'){
           ready=false;
           stop.disabled=false;interrupt.disabled=true;
           finishTimer=setTimeout(()=>{
-            if(run===current)end('Разговор завершён.');
+            if(run===current){showTranscript();end('Разговор завершён.');}
           },Math.max(0,nextAudio-context.currentTime)*1000);
           return;
         }
