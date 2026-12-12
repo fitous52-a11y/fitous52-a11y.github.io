@@ -1,0 +1,5 @@
+.consultant-product{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px;margin:6px 0;background:#f4f7ef;color:#183325;border-radius:12px;text-align:left;overflow-wrap:anywhere}
+.consultant-product img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.consultant-product div{grid-column:-2;display:grid;gap:4px;line-height:1.3}
+.consultant-product button{justify-self:start;color:#183325;background:#fff;border:1px solid #41604d;border-radius:6px;padding:5px 9px;cursor:pointer}
+#darya-catalog-cards{max-height:min(28vh,240px);overflow:auto}

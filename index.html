@@ -349,7 +349,9 @@ body.cm-open #ai-chat-widget{display:none}
 <button type="button" class="btn b2 sm" id="cartAsk" style="width:100%;margin-top:.6rem">💬 Проверить с консультантом</button>
 <button type="button" class="cdc" id="cartClr">Очистить корзину</button></div>
 </aside>
+<link rel='stylesheet' href='consultant-catalog.css'>
 <script src="catalog-data.js"></script>
+<script src="consultant-catalog.js"></script>
 <script>
 (function(){
 var D0=window.CATALOG||{products:[],prices:[]},P=D0.products||[],R=D0.prices||[],ST=D0.stock||[];
@@ -435,7 +437,8 @@ function $(id){return document.getElementById(id)}
 function pl(n){var a=n%10,b=n%100;return b>10&&b<20?'позиций':a===1?'позиция':a>1&&a<5?'позиции':'позиций'}
 function cfind(id,v){for(var i=0;i<P.length;i++){if(P[i].id===id){for(var j=0;j<P[i].vs.length;j++){if((P[i].vs[j].v||'')===v)return{x:P[i],w:P[i].vs[j]}}}}return null}
 function cload(){try{var a=JSON.parse(localStorage.getItem(CK)||'[]');CART=(Array.isArray(a)?a:[]).filter(function(it){return it&&cfind(it.id,it.v||'')&&it.q>=1}).map(function(it){return{id:it.id,v:it.v||'',q:Math.floor(it.q)}})}catch(e){CART=[]}}
-function csave(){try{localStorage.setItem(CK,JSON.stringify(CART))}catch(e){}}
+function csave(){try{localStorage.setItem(CK,JSON.stringify(CART))}catch(e){}window.dispatchEvent(new Event("lesnikovv:cart"))}
+window.addEventListener("storage",function(e){if(e.key===CK||e.key===null){cload();crender();window.dispatchEvent(new Event("lesnikovv:cart"))}});
 function cinfo(it){var f=cfind(it.id,it.v),u=unit(f.w.t,it.q);return{x:f.x,w:f.w,u:u,s:Math.round(u*it.q*100)/100}}
 function ctotal(){return Math.round(CART.reduce(function(a,it){return a+cinfo(it).s},0)*100)/100}
 function cadd(id,v,q){var it=CART.filter(function(i){return i.id===id&&i.v===v})[0];if(it)it.q+=q;else CART.push({id:id,v:v,q:q});csave();crender();var fb=$('cartFab');fb.classList.remove('bump');void fb.offsetWidth;fb.classList.add('bump')}
@@ -526,7 +529,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
     // GitHub Pages — статический хостинг: там консультант работает через
     // облачную функцию Yandex Cloud (YandexGPT). На Vercel — серверный /api/chat (GigaChat).
     const CHAT_STATIC = /\.github\.io$/.test(location.hostname);
-    const CHAT_API = CHAT_STATIC ? 'https://functions.yandexcloud.net/d4e63a9dnjafosmearvr' : '/api/chat';
+    const CHAT_STRUCTURED = CHAT_STATIC || window.ConsultantCatalog.preview;
+    const CHAT_API = window.ConsultantCatalog.preview ? '/test/ivan' : CHAT_STATIC ? 'https://functions.yandexcloud.net/d4e63a9dnjafosmearvr' : '/api/chat';
     const $c = (id) => document.getElementById(id);
     const LVx = () => window.LV;
 
@@ -546,13 +550,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
 
     function chatCtx() {
         const L = LVx();
-        if (!L || !CHAT_SEND_CONTEXT) return '';
-        const it = L.items();
-        // GitHub-версия (YandexGPT-lite): каталог не шлём — он вшит в промпт
-        // функции; отправляем только корзину, она маленькая и нужна для расчёта.
-        if (CHAT_STATIC) {
-            return it.length ? '[КОРЗИНА КЛИЕНТА:\n' + L.orderLines() + ']' : '';
-        }
+        if (!L || !CHAT_SEND_CONTEXT) return ''; const it = L.items();
         return '[Данные сайта для консультанта. Опирайся на них. Цены за 1 шт. зависят от количества. Если наличие не указано, не обещай его: скажи, что наличие и сроки подтвердит менеджер (+7 902 783-59-36).]\nКАТАЛОГ:\n' +
             L.catalog() + '\n\nКОРЗИНА КЛИЕНТА: ' + (it.length ? '\n' + L.orderLines() : 'пуста');
     }
@@ -577,8 +575,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
         if (!text) return;
         appendMsg(text, 'user-msg');
         input.value = '';
-        const L = LVx(), ctx = chatCtx();
-        const payload = JSON.stringify({
+        const L = LVx(), ctx = CHAT_STRUCTURED ? "" : chatCtx();
+        const payload = JSON.stringify(CHAT_STRUCTURED ? {message:text, history:chatHistory, version:await window.ConsultantCatalog.version, cart:window.ConsultantCatalog.cart(), catalogProtocol:1} : {
             message: ctx ? ctx + '\n\nВопрос клиента: ' + text : text,
             history: chatHistory,
             cart: L ? L.items().map(i => ({ id: i.id, variant: i.v, qty: i.q, unit_price: i.u, sum: i.s })) : [],
@@ -597,7 +595,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
                 const data = await response.json();
                 typing(false);
                 const aiReply = data.message || data.reply || data.text || data.response || "Извините, произошла ошибка в ответе";
-                appendMsg(aiReply, 'ai-msg');
+                const replyNode = appendMsg(aiReply, 'ai-msg');
+                if(CHAT_STRUCTURED)window.ConsultantCatalog.showCards(replyNode,data.cards,()=>toggleChat());
                 chatHistory.push({ role: "user", content: text });
                 chatHistory.push({ role: "assistant", content: aiReply });
                 return;
@@ -693,9 +692,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!l.hidden){
 
 
 <p id="darya-status" role="status"></p>
+<div id="darya-catalog-cards"></div>
 <div class="darya-actions"><button type="button" id="darya-start">Начать разговор</button><button type="button" id="darya-interrupt" disabled>Перебить</button><button type="button" id="darya-stop" disabled>Завершить</button></div>
 <div class="darya-actions"><button type="button" id="darya-ivan">Написать Ивану</button><a id="darya-human" href="https://t.me/LesnikovVE" target="_blank" rel="noopener" hidden>Написать в питомник</a></div>
 </dialog>
-<script src="darya/voice.js?v=8" defer></script>
+<script src="darya/voice.js?v=9" defer></script>
 </body>
 </html>

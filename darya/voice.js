@@ -2,17 +2,18 @@
   'use strict';
   const $ = id=>document.getElementById(id);
   const el=$('darya-dialog'), status=$('darya-status'), start=$('darya-start');
+  const cards=document.getElementById("darya-catalog-cards");
   const transcript=$('darya-transcript');
   const stop=$('darya-stop'), interrupt=$('darya-interrupt'), manager=$('darya-human'), ROOT=24000;
   const conf=$('darya-relay').content;
   const localhost=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-  const endpoint=conf||(localhost?'ws://'+location.hostname+':8080/voice':'');
+  const endpoint=(window.ConsultantCatalog?.preview?'':conf)||(localhost?'ws://'+location.hostname+':8080/voice':'');
   let stream, context, socket, current=0, nextAudio=0, sources=new Set();
   let acceptLine, connectTimer, microphoneReady;
   function say(value){status.textContent=value;}
   function clearAudio(){for(const source of sources)try{source.stop();}catch{}sources.clear();nextAudio=0;}
   function end(msg){
-    ++current;clearAudio();
+    ++current;clearAudio(); if(cards)cards.replaceChildren();
     acceptLine=undefined;
     microphoneReady=undefined;
     clearTimeout(connectTimer);
@@ -78,6 +79,9 @@
   window.addEventListener('pagehide',()=>end());
   stop.onclick=()=>end(stop.textContent==='Выйти из очереди'?'Вы вышли из очереди.':'Разговор завершён.');
   interrupt.onclick=()=>{clearAudio();interrupt.disabled=true;say('Дарья слушает…');if(socket?.readyState===1)socket.send(JSON.stringify({type:'interrupt'}));};
+  window.addEventListener('lesnikovv:cart',()=>{
+    if(socket?.readyState===1)socket.send(JSON.stringify({type:'cart_update',cart:window.ConsultantCatalog.cart()}));
+  });
   start.onclick=async()=>{
     if(acceptLine){await acceptLine();return;}
     if(!endpoint)return;
@@ -108,7 +112,9 @@
           const mic=context.createMediaStreamSource(stream), rec=new AudioWorkletNode(context,'darya-recorder',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
           rec.port.onmessage=e=>{if(ready&&ws.readyState===1&&ws.bufferedAmount<48000)ws.send(e.data);};
           const muted=context.createGain();muted.gain.value=0;mic.connect(rec).connect(muted).connect(context.destination);
-          ws.send(JSON.stringify({type:'start'}));
+                    const version=await window.ConsultantCatalog.version;
+          if(run!==current||ws.readyState!==1)return;
+          ws.send(JSON.stringify({type:'start',version,cart:window.ConsultantCatalog.cart()}));
         }catch(err){
           if(run===current)end(err.name==='NotAllowedError'?'Разрешите микрофон для этой страницы или напишите Ивану.':'Не удалось запустить микрофон. Можно написать Ивану.');
         }
@@ -123,6 +129,11 @@
         if(run!==current)return;
         if(e.data instanceof ArrayBuffer){play(e.data);return;}
         let m;try{m=JSON.parse(e.data);}catch{return;}
+        if(m.type==='catalog_cards'){
+          cards.replaceChildren();
+          window.ConsultantCatalog.showCards(cards,m.cards,()=>el.close());
+          return;
+        }
         clearTimeout(connectTimer);
         if(m.type==='queue_waiting'){
           stop.textContent='Выйти из очереди';
